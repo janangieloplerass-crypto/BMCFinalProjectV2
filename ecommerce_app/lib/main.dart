@@ -3,6 +3,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:ecommerce_app/screens/auth_wrapper.dart';
+import 'package:ecommerce_app/providers/cart_provider.dart';
+import 'package:provider/provider.dart';
 
 void main() async {
   // 1. Preserve the splash screen
@@ -14,15 +16,20 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // 3. Run the app
-  runApp(MyApp());
+  // 3. Run the app wrapped in ChangeNotifierProvider
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => CartProvider(),
+      child: const MyApp(),
+    ),
+  );
 
   // 4. Remove the splash screen after app is ready
   FlutterNativeSplash.remove();
 }
 
 class MyApp extends StatelessWidget {
-  // ... (const MyApp)
+  const MyApp({super.key}); // ✅ add const constructor
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +39,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.deepPurple,
       ),
-      // 1. Change this line
-      home: const AuthWrapper(), // 2. Set LoginScreen as the home
+      home: const AuthWrapper(), // ✅ unchanged
     );
   }
 }
@@ -51,19 +57,14 @@ class HomePage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Replace with your eco-bag image asset from mipmap folders
             const Icon(Icons.shopping_bag, size: 80, color: Colors.green),
-
             const SizedBox(height: 20),
-
             const Text(
               "Firebase is Connected!",
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
-
             const SizedBox(height: 20),
-
             ElevatedButton(
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
